@@ -16,7 +16,8 @@ CineScope is a responsive, single-page movie discovery application built with HT
 1. Download or clone this repository.
 2. Open `index.html` using a local web server (for example, VS Code Live Server). A local server is recommended over opening the file directly.
 3. Choose **API settings** and enter a TMDB API Read Access Token or v3 API key.
-4. Save and connect, then test search, genre filters, details, and watchlist.
+4. TMDB provides a free API Read Access Token on their website at https://www.themoviedb.org/
+5. Save and connect, then test search, genre filters, details, and watchlist.
 
 ## TMDB credentials
 Create a TMDB account and request API credentials from the account API settings. The application stores credentials in `sessionStorage` for the current browser session and does not hard-code them into the source files. This is a client-side learning project, not a secure production architecture: credentials used by a browser can be inspected by the browser user. Follow the course instructor's rules for credential handling and TMDB's current terms. Never commit a personal token to a public repository.
