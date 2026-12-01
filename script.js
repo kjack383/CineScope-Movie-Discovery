@@ -57,7 +57,7 @@
     const options = $.extend({}, params || {});
     if (apiToken) {
       return $.ajax({
-        url: API_BASE + path, method: "GET", data: options, dataType: "json",
+        url: API_BASE + path, method: "GET", data: options, dataType: "json", cache: false, 
         headers: { Authorization: "Bearer " + apiToken, accept: "application/json" }
       });
     }
