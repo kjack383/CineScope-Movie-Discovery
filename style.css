@@ -857,7 +857,7 @@ dialog::backdrop {
 }
 #reset-filters {
   align-self: flex-end;
-  white-space: nowrap;
-  transition: background .2s ease, border-color .2s ease;
+  margin-top: 0;
+  height: 42px;
 }
 
