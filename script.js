@@ -320,6 +320,20 @@ function searchMovies(query, page) {
        loadDiscover(1);
      }
    });
+$("#reset-filters").on("click", function () {
+  currentQuery = "";
+  currentGenre = "";
+  currentSort = "popularity.desc";
+  currentPage = 1;
+  $("#search-input").val("");
+  $("#genre-select").val("");
+  $("#sort-select").val("popularity.desc");
+  clearTimeout(suggestionTimer);
+  $("#suggestions").prop("hidden", true).empty();
+  $("[data-view]").removeClass("active");
+  $('[data-view="discover"]').addClass("active");
+  loadPopular(1);
+});
   $(document).on("click", ".movie-open", function () { openDetails($(this).data("id")); });
   $(document).on("click", "[data-favorite]", function (event) { event.stopPropagation(); toggleFavorite($(this).data("favorite")); });
   $(document).on("click", "#details-close,#details-done", () => $details[0].close());
