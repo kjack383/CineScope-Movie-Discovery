@@ -356,7 +356,42 @@ select {
   font-size: .85rem;
   margin: 0 0 .7rem auto;
 }
+/* Reset Filters Button */
+#reset-filters {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  align-self: flex-end;
+  padding: 0.7rem 1rem;
+  margin-top: 0;
+  min-height: 42px;
+  height: 42px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
 
+#reset-filters:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+#reset-filters:active {
+  transform: translateY(0);
+}
+
+#reset-filters:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
 /* Section Headings */
 .section-heading {
   display: flex;
@@ -808,7 +843,12 @@ dialog::backdrop {
     flex-basis: 100%;
     margin: .2rem 0 0;
   }
-
+  #reset-filters {
+  align-self: flex-end;
+  width: auto;
+  min-width: fit-content;
+  margin-top: 0;
+  }
   .movie-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.2rem .8rem;
@@ -855,9 +895,5 @@ dialog::backdrop {
     transition-duration: .01ms !important;
   }
 }
-#reset-filters {
-  align-self: flex-end;
-  margin-top: 0;
-  height: 42px;
-}
+
 
