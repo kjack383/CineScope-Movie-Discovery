@@ -121,18 +121,63 @@
       renderMovies(data.results || []); renderPagination();
     }).fail(xhr => { if (xhr.statusText !== "abort") showError(apiErrorMessage(xhr)); });
   }
-  function searchMovies(query, page) {
-    currentMode = "search"; currentQuery = query.trim(); currentPage = page || 1;
-    if (!currentQuery) return loadPopular(1);
-    setSection("Search results", `Results for “${currentQuery}”`);
-    loading("Searching movie titles…");
-    if (lastRequest && lastRequest.abort) lastRequest.abort();
-    lastRequest = apiRequest("/search/movie", { query: currentQuery, page: currentPage, include_adult: false });
-    lastRequest.done(data => {
-      clearStatus(); totalPages = Math.min(data.total_pages || 1, 500);
-      renderMovies(data.results || []); renderPagination();
-    }).fail(xhr => { if (xhr.statusText !== "abort") showError(apiErrorMessage(xhr)); });
+  
+function searchMovies(query, page) {
+  currentMode = "search";
+  currentQuery = query.trim();
+  currentPage = page || 1;
+  if (!currentQuery) {
+    return loadDiscover(1);
   }
+  const params = {
+    query: currentQuery,
+    page: currentPage,
+    include_adult: false
+  };
+  setSection(
+    "Search results",
+    `Results for "${currentQuery}"`
+  );
+  loading("Searching movie titles...");
+  if (lastRequest && lastRequest.abort) {
+    lastRequest.abort();
+  }
+  lastRequest = apiRequest("/search/movie", params);
+  lastRequest.done(data => {
+    clearStatus();
+    totalPages = Math.min(data.total_pages || 1, 500);
+    let results = data.results || [];
+    if (currentGenre) {
+      results = results.filter(movie =>
+        (movie.genre_ids || []).includes(Number(currentGenre))
+      );
+    }
+    results.sort((a, b) => {
+      switch (currentSort) {
+        case "vote_average.desc":
+          return b.vote_average - a.vote_average;
+        case "release_date.desc":
+          return new Date(b.release_date || 0) -
+                 new Date(a.release_date || 0);
+        case "release_date.asc":
+          return new Date(a.release_date || 0) -
+                 new Date(b.release_date || 0);
+        case "title.asc":
+          return (a.title || "").localeCompare(b.title || "");
+        case "popularity.desc":
+        default:
+          return b.popularity - a.popularity;
+      }
+    });
+    renderMovies(results);
+    renderPagination();
+  }).fail(xhr => {
+    if (xhr.statusText !== "abort") {
+      showError(apiErrorMessage(xhr));
+    }
+  });
+}
+
   function loadDiscover(page) {
     currentMode = "discover"; currentPage = page || 1;
     const params = { page: currentPage, sort_by: currentSort, include_adult: false, include_video: false };
@@ -242,11 +287,12 @@
     apiToken = ""; apiKey = ""; sessionStorage.removeItem("cinescope_tmdb_token"); sessionStorage.removeItem("cinescope_tmdb_key");
     $("#api-token,#api-key").val(""); $("#settings-message").text("Credentials cleared.");
   });
-  $("#search-form").on("submit", event => {
-    event.preventDefault(); $("#suggestions").prop("hidden", true);
-    const query = $("#search-input").val().trim();
-    currentGenre = ""; $("#genre-select").val(""); searchMovies(query, 1);
-  });
+   $("#search-form").on("submit", event => {
+     event.preventDefault();
+     $("#suggestions").prop("hidden", true);
+     const query = $("#search-input").val().trim();
+     searchMovies(query, 1);
+   });
   $("#search-input").on("input", function () {
     const query = $(this).val();
     clearTimeout(suggestionTimer);
@@ -257,15 +303,23 @@
   $(document).on("click", "[data-suggestion]", function () {
     const title = $(this).attr("data-title"); $("#search-input").val(title); $("#suggestions").prop("hidden", true); searchMovies(title, 1);
   });
-  $("#genre-select").on("change", function () {
-    currentGenre = $(this).val(); $("#search-input").val("");
-    if (currentGenre || currentSort !== "popularity.desc") loadDiscover(1); else loadPopular(1);
-  });
-  $("#sort-select").on("change", function () {
-    currentSort = $(this).val();
-    if (currentMode === "search" && currentQuery) searchMovies(currentQuery, 1);
-    else if (currentMode !== "favorites") loadDiscover(1);
-  });
+   $("#genre-select").on("change", function () {
+     currentGenre = $(this).val();
+   
+     if (currentQuery) {
+       searchMovies(currentQuery, 1);
+     } else {
+       loadDiscover(1);
+     }
+   });
+   $("#sort-select").on("change", function () {
+     currentSort = $(this).val();
+     if (currentQuery) {
+       searchMovies(currentQuery, 1);
+     } else {
+       loadDiscover(1);
+     }
+   });
   $(document).on("click", ".movie-open", function () { openDetails($(this).data("id")); });
   $(document).on("click", "[data-favorite]", function (event) { event.stopPropagation(); toggleFavorite($(this).data("favorite")); });
   $(document).on("click", "#details-close,#details-done", () => $details[0].close());
