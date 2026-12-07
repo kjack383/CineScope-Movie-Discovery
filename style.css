@@ -855,3 +855,13 @@ dialog::backdrop {
     transition-duration: .01ms !important;
   }
 }
+#reset-filters {
+  align-self: flex-end;
+  white-space: nowrap;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+#reset-filters:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
